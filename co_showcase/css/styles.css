@@ -702,38 +702,225 @@ img {
   border: 1px solid var(--green-border);
 }
 
-/* ---------------- Section 3: 02 / JOURNEY (Depth-of-Field Blur + Simulators) ---------------- */
+/* ---------------- Section 3: 02 / JOURNEY (3-Col Signal Axis + DOF + Simulators) ---------------- */
+.journey-timeline {
+  position: relative;
+  overflow-x: clip;
+  padding: 6px 0;
+}
+
+.journey-axis-svg {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 32px;
+  height: 100%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 1;
+  overflow: visible;
+}
+
+.axis-base-line {
+  stroke: rgba(15, 23, 42, 0.11);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.axis-signal-line {
+  stroke: var(--blue);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.axis-signal-halo {
+  fill: rgba(29, 78, 216, 0.22);
+}
+
+.axis-signal-dot {
+  fill: #2563EB;
+  stroke: #FFFFFF;
+  stroke-width: 1.6;
+}
+
 .journey-list {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: 120px;
+  gap: 108px;
 }
 
 .journey-row {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) 76px minmax(0, 1fr);
   align-items: center;
-  gap: 52px;
+  column-gap: 16px;
   transform-origin: center center;
   will-change: filter, opacity, transform;
-  transition: filter 0.14s linear, opacity 0.14s linear, transform 0.14s linear;
+  transition: filter 0.16s linear, opacity 0.16s linear, transform 0.16s linear;
 }
 
-.journey-row.is-reversed .journey-copy {
-  order: 2;
+/* Strict CSS grid-column symmetry (no negative margins) */
+.journey-row .journey-copy {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.journey-row .journey-node {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.journey-row .journey-sim {
+  grid-column: 3;
+  grid-row: 1;
 }
 
 .journey-row.is-reversed .journey-sim {
-  order: 1;
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.journey-row.is-reversed .journey-node {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.journey-row.is-reversed .journey-copy {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+/* Center Timeline Node + Energized Simulator Connector */
+.journey-node {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 54px;
+  z-index: 3;
+}
+
+.node-badge {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 58px;
+  padding: 6px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-muted);
+  border: 1.5px solid var(--border-strong);
+  box-shadow: 0 4px 12px -6px rgba(15, 23, 42, 0.16);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  transition: background 0.32s ease, color 0.32s ease, border-color 0.32s ease, box-shadow 0.32s ease, transform 0.32s ease;
+}
+
+.journey-row.is-focused .node-badge {
+  background: var(--blue);
+  color: #FFFFFF;
+  border-color: var(--blue);
+  transform: scale(1.04);
+  box-shadow: 0 0 0 6px rgba(29, 78, 216, 0.13), 0 8px 18px -6px rgba(29, 78, 216, 0.45);
+}
+
+.node-connector {
+  position: absolute;
+  top: 50%;
+  width: 56px;
+  height: 2px;
+  margin-top: -1px;
+  z-index: 1;
+  opacity: 0;
+  transform: scaleX(0);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+  pointer-events: none;
+}
+
+.node-connector-right {
+  left: 50%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, rgba(29, 78, 216, 0.35), var(--blue));
+}
+
+.node-connector-left {
+  right: 50%;
+  transform-origin: right center;
+  background: linear-gradient(270deg, rgba(29, 78, 216, 0.35), var(--blue));
+}
+
+.journey-row.is-focused .node-connector {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.node-pulse {
+  position: absolute;
+  top: -1.5px;
+  width: 12px;
+  height: 5px;
+  border-radius: 99px;
+  background: #60A5FA;
+  box-shadow: 0 0 8px rgba(59, 130, 246, 0.85);
+  opacity: 0;
+}
+
+.journey-row.is-focused .node-connector-right .node-pulse {
+  left: 0;
+  animation: pulseRight 1.55s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.journey-row.is-focused .node-connector-left .node-pulse {
+  right: 0;
+  animation: pulseLeft 1.55s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes pulseRight {
+  0% { transform: translateX(6px); opacity: 0; }
+  20% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateX(46px); opacity: 0; }
+}
+
+@keyframes pulseLeft {
+  0% { transform: translateX(-6px); opacity: 0; }
+  20% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateX(-46px); opacity: 0; }
 }
 
 .journey-copy {
   position: relative;
-  padding: 34px 34px 30px;
+  padding: 32px 32px 28px;
   border-radius: var(--radius-card);
   background: var(--surface);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-card);
+  transition: transform 0.24s ease, border-color 0.24s ease;
+}
+
+.journey-copy:hover {
+  transform: translateY(-2px);
+  border-color: var(--blue-border);
+}
+
+.journey-sim .sim-window {
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.24s ease, border-color 0.24s ease;
+}
+
+.journey-sim .sim-window:hover {
+  transform: translateY(-2px);
+  border-color: rgba(96, 165, 250, 0.36);
 }
 
 .journey-meta {
@@ -870,9 +1057,14 @@ img {
 }
 
 .sim-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   padding: 20px 22px 22px;
   font-family: var(--font-mono);
   font-size: 12px;
+  line-height: 1.65;
 }
 
 .sim-banner {
@@ -1880,15 +2072,9 @@ img {
 /* ---------------- Responsive Breakpoints ---------------- */
 @media (max-width: 1024px) {
   .hero-grid,
-  .journey-row,
   .closing-banner {
     grid-template-columns: 1fr;
     gap: 32px;
-  }
-
-  .journey-row.is-reversed .journey-copy,
-  .journey-row.is-reversed .journey-sim {
-    order: initial;
   }
 
   .stage-float-card {
@@ -1902,6 +2088,40 @@ img {
 
   .film-ladder {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 959px) {
+  .journey-axis-svg,
+  .journey-node {
+    display: none;
+  }
+
+  .journey-list {
+    gap: 64px;
+  }
+
+  .journey-row,
+  .journey-row.is-reversed {
+    grid-template-columns: 1fr;
+    row-gap: 24px;
+    column-gap: 0;
+  }
+
+  .journey-row .journey-copy,
+  .journey-row.is-reversed .journey-copy {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .journey-row .journey-sim,
+  .journey-row.is-reversed .journey-sim {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .journey-sim .sim-window {
+    min-height: 320px;
   }
 }
 

@@ -459,11 +459,58 @@
   });
 
   /* =========================================================================
-     5. Scroll Depth-of-Field Blur (rAF Driven) + Auto-Trigger Simulators
+     5. Scroll Depth-of-Field Blur + Center Node Energize + SVG Signal Spine
      ========================================================================= */
+  const journeyTimeline = document.getElementById('journeyTimeline');
   const journeyRows = Array.from(document.querySelectorAll('.journey-row'));
+  const axisSvg = document.getElementById('journeyAxisSvg');
+  const axisBase = document.getElementById('journeyAxisBase');
+  const axisSignal = document.getElementById('journeyAxisSignal');
+  const axisDot = document.getElementById('journeyAxisDot');
+  const axisHalo = document.getElementById('journeyAxisHalo');
+
   let hoveredRow = null;
   let dofRafPending = false;
+  let axisMetrics = { startY: 0, endY: 100, length: 100 };
+  let axisProgress = 0;
+  let gsapControlsAxis = false;
+
+  function measureJourneyAxis() {
+    if (!journeyTimeline || !axisSvg || journeyRows.length < 2) return;
+    const tlRect = journeyTimeline.getBoundingClientRect();
+    const totalH = Math.max(1, journeyTimeline.offsetHeight);
+    axisSvg.setAttribute('viewBox', `0 0 32 ${totalH}`);
+
+    const firstNode = journeyRows[0].querySelector('.journey-node');
+    const lastNode = journeyRows[journeyRows.length - 1].querySelector('.journey-node');
+    if (!firstNode || !lastNode) return;
+
+    const firstRect = firstNode.getBoundingClientRect();
+    const lastRect = lastNode.getBoundingClientRect();
+    const startY = Math.max(0, firstRect.top - tlRect.top + firstRect.height * 0.5);
+    const endY = Math.max(startY + 1, lastRect.top - tlRect.top + lastRect.height * 0.5);
+    const length = endY - startY;
+
+    axisMetrics = { startY, endY, length };
+
+    axisBase.setAttribute('y1', startY.toFixed(1));
+    axisBase.setAttribute('y2', endY.toFixed(1));
+    axisSignal.setAttribute('y1', startY.toFixed(1));
+    axisSignal.setAttribute('y2', endY.toFixed(1));
+    axisSignal.style.strokeDasharray = `${length}`;
+    renderAxisProgress(axisProgress);
+  }
+
+  function renderAxisProgress(p) {
+    axisProgress = Math.min(1, Math.max(0, p));
+    if (!axisSignal || !axisDot || !axisHalo) return;
+
+    const { startY, length } = axisMetrics;
+    axisSignal.style.strokeDashoffset = `${(length * (1 - axisProgress)).toFixed(2)}`;
+    const tipY = (startY + length * axisProgress).toFixed(1);
+    axisDot.setAttribute('cy', tipY);
+    axisHalo.setAttribute('cy', tipY);
+  }
 
   journeyRows.forEach((row) => {
     row.addEventListener('mouseenter', () => {
@@ -482,18 +529,32 @@
 
     const vh = window.innerHeight || 800;
     const viewportCenter = vh * 0.5;
-    const isMobile = window.innerWidth <= 768;
-    const maxBlur = isMobile ? 2.4 : 5.6;
-    const clearBand = vh * (isMobile ? 0.28 : 0.22);
+    const isMobile = window.innerWidth < 960;
+
+    // Restrained, editorial depth-of-field parameters
+    const maxBlur = isMobile ? 1.6 : 4.5;
+    const opacityDrop = isMobile ? 0.26 : 0.52; // desktop min opacity = 0.48
+    const scaleDrop = isMobile ? 0.01 : 0.03;   // desktop min scale = 0.97
+    const clearBand = vh * (isMobile ? 0.30 : 0.21);
     const falloffSpan = vh * 0.52;
+
+    let focusedRow = null;
+    let bestDist = Infinity;
 
     journeyRows.forEach((row) => {
       const rect = row.getBoundingClientRect();
       const rowCenter = rect.top + rect.height * 0.5;
       const dist = Math.abs(rowCenter - viewportCenter);
 
-      // Keep hovered row crisp so interactive controls are always sharp
-      const effectiveDist = row === hoveredRow && rect.bottom > 80 && rect.top < vh - 80 ? 0 : dist;
+      if (dist < bestDist && dist < vh * 0.42) {
+        bestDist = dist;
+        focusedRow = row;
+      }
+
+      // Keep hovered row crisp so interactive controls stay sharp
+      const isHoveredVisible =
+        row === hoveredRow && rect.bottom > 80 && rect.top < vh - 80;
+      const effectiveDist = isHoveredVisible ? 0 : dist;
 
       let norm = 0;
       if (effectiveDist > clearBand) {
@@ -501,20 +562,34 @@
       }
 
       const blurPx = (norm * maxBlur).toFixed(2);
-      const opacity = (1 - norm * 0.56).toFixed(3);
-      const scale = (1 - norm * 0.04).toFixed(4);
+      const opacity = (1 - norm * opacityDrop).toFixed(3);
+      const scale = (1 - norm * scaleDrop).toFixed(4);
 
       row.style.filter = norm < 0.01 ? 'none' : `blur(${blurPx}px)`;
       row.style.opacity = opacity;
       row.style.transform = `scale(${scale})`;
+    });
 
-      // Auto-start simulator once when row enters focal band
-      const simKey = row.dataset.sim;
-      if (simKey && !simStarted[simKey] && dist < vh * 0.36) {
-        simStarted[simKey] = true;
-        if (simRunners[simKey]) simRunners[simKey]();
+    // Apply energized node & connector state to the focal row and auto-trigger its simulator
+    journeyRows.forEach((row) => {
+      const isFocus = row === focusedRow;
+      row.classList.toggle('is-focused', isFocus);
+
+      if (isFocus) {
+        const simKey = row.dataset.sim;
+        if (simKey && !simStarted[simKey]) {
+          simStarted[simKey] = true;
+          if (simRunners[simKey]) simRunners[simKey]();
+        }
       }
     });
+
+    // Offline fallback for SVG signal spine if GSAP CDN isn't available
+    if (!gsapControlsAxis && journeyTimeline) {
+      const tlRect = journeyTimeline.getBoundingClientRect();
+      const raw = (vh * 0.52 - tlRect.top) / Math.max(1, tlRect.height);
+      renderAxisProgress(raw);
+    }
   }
 
   function requestDofUpdate() {
@@ -524,7 +599,16 @@
   }
 
   window.addEventListener('scroll', requestDofUpdate, { passive: true });
-  window.addEventListener('resize', requestDofUpdate, { passive: true });
+  window.addEventListener('resize', () => {
+    measureJourneyAxis();
+    requestDofUpdate();
+  }, { passive: true });
+  window.addEventListener('load', () => {
+    measureJourneyAxis();
+    requestDofUpdate();
+  });
+
+  measureJourneyAxis();
   requestDofUpdate();
 
   /* =========================================================================
@@ -906,11 +990,15 @@
   detectReflectionVideo();
 
   /* =========================================================================
-     8. Subtle GSAP ScrollTrigger Entrance (Optional Enhancement)
+     8. GSAP 3.12.5 + ScrollTrigger: SVG Signal Spine & Bidirectional Alignment
      ========================================================================= */
   if (window.gsap && window.ScrollTrigger) {
-    window.gsap.registerPlugin(window.ScrollTrigger);
-    window.gsap.from('.pillar-card', {
+    const gsap = window.gsap;
+    const ScrollTrigger = window.ScrollTrigger;
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Subtle entrance for 01 / WHY cards
+    gsap.from('.pillar-card', {
       y: 22,
       opacity: 0,
       duration: 0.65,
@@ -922,6 +1010,81 @@
         start: 'top 78%',
         once: true,
       },
+    });
+
+    // Scroll-scrubbed SVG Signal Axis along the center 76px spine
+    if (journeyTimeline) {
+      gsapControlsAxis = true;
+      measureJourneyAxis();
+      ScrollTrigger.create({
+        trigger: journeyTimeline,
+        start: 'top 52%',
+        end: 'bottom 52%',
+        scrub: true,
+        onRefresh: measureJourneyAxis,
+        onUpdate: (self) => {
+          renderAxisProgress(self.progress);
+        },
+      });
+    }
+
+    // Bidirectional gentle slide-in alignment (desktop >= 960px: x ±32px, sim delayed +0.1s)
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 960px)', () => {
+      journeyRows.forEach((row) => {
+        const copyEl = row.querySelector('.journey-copy');
+        const simEl = row.querySelector('.journey-sim');
+        if (!copyEl || !simEl) return;
+
+        const isReversed = row.classList.contains('is-reversed');
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: row,
+            start: 'top 82%',
+            once: true,
+          },
+        });
+
+        tl.from(
+          copyEl,
+          {
+            x: isReversed ? 32 : -32,
+            duration: 0.72,
+            ease: 'power3.out',
+            clearProps: 'transform',
+          },
+          0
+        ).from(
+          simEl,
+          {
+            x: isReversed ? -32 : 32,
+            duration: 0.72,
+            ease: 'power3.out',
+            clearProps: 'transform',
+          },
+          0.1
+        );
+      });
+    });
+
+    // Gentle vertical rise on mobile (< 960px)
+    mm.add('(max-width: 959px)', () => {
+      journeyRows.forEach((row) => {
+        const copyEl = row.querySelector('.journey-copy');
+        const simEl = row.querySelector('.journey-sim');
+        if (!copyEl || !simEl) return;
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: row,
+            start: 'top 86%',
+            once: true,
+          },
+        });
+
+        tl.from(copyEl, { y: 18, duration: 0.58, ease: 'power2.out', clearProps: 'transform' }, 0)
+          .from(simEl, { y: 18, duration: 0.58, ease: 'power2.out', clearProps: 'transform' }, 0.1);
+      });
     });
   }
 })();

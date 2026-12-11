@@ -162,8 +162,31 @@
           <div class="section-index">02 / JOURNEY</div>
         </div>
 
-        <div class="journey-list">
-          <!-- ===== ROW 1: Text Left · HardwareSimulator Right ===== -->
+        <div class="journey-timeline" id="journeyTimeline">
+          <!-- Scroll-drawn Center SVG Signal Axis (Desktop >= 960px) -->
+          <svg
+            class="journey-axis-svg"
+            id="journeyAxisSvg"
+            aria-hidden="true"
+            preserveAspectRatio="none"
+          >
+            <defs>
+              <filter id="signalDotGlow" x="-80%" y="-80%" width="260%" height="260%">
+                <feGaussianBlur stdDeviation="3.2" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+            <line id="journeyAxisBase" class="axis-base-line" x1="16" y1="0" x2="16" y2="100" />
+            <line id="journeyAxisSignal" class="axis-signal-line" x1="16" y1="0" x2="16" y2="100" />
+            <circle id="journeyAxisHalo" class="axis-signal-halo" cx="16" cy="0" r="8" />
+            <circle id="journeyAxisDot" class="axis-signal-dot" cx="16" cy="0" r="4" filter="url(#signalDotGlow)" />
+          </svg>
+
+          <div class="journey-list">
+          <!-- ===== ROW 1: Text Left · Node Center · HardwareSimulator Right ===== -->
           <article class="journey-row" data-sim="alu">
             <div class="journey-copy">
               <div class="journey-meta">
@@ -183,6 +206,11 @@
                 <span class="verify-pill green">驗證：27 / 27 HDL PASS</span>
                 <span class="section-index" style="padding:0;">Projects 01–03</span>
               </div>
+            </div>
+
+            <div class="journey-node" aria-hidden="true">
+              <span class="node-connector node-connector-right"><span class="node-pulse"></span></span>
+              <span class="node-badge">W3–4</span>
             </div>
 
             <div class="journey-sim">
@@ -230,6 +258,11 @@
               </div>
             </div>
 
+            <div class="journey-node" aria-hidden="true">
+              <span class="node-connector node-connector-left"><span class="node-pulse"></span></span>
+              <span class="node-badge">W5–7</span>
+            </div>
+
             <div class="journey-sim">
               <div class="sim-window">
                 <div class="sim-titlebar">
@@ -268,6 +301,11 @@
                 <span class="verify-pill orange">驗證：80,000 隨機向量 0 錯誤</span>
                 <span class="section-index" style="padding:0;">Week 08 EDA</span>
               </div>
+            </div>
+
+            <div class="journey-node" aria-hidden="true">
+              <span class="node-connector node-connector-right"><span class="node-pulse"></span></span>
+              <span class="node-badge">W8</span>
             </div>
 
             <div class="journey-sim">
@@ -318,6 +356,11 @@
               </div>
             </div>
 
+            <div class="journey-node" aria-hidden="true">
+              <span class="node-connector node-connector-left"><span class="node-pulse"></span></span>
+              <span class="node-badge">W10–12</span>
+            </div>
+
             <div class="journey-sim">
               <div class="sim-window">
                 <div class="sim-titlebar">
@@ -358,6 +401,11 @@
               </div>
             </div>
 
+            <div class="journey-node" aria-hidden="true">
+              <span class="node-connector node-connector-right"><span class="node-pulse"></span></span>
+              <span class="node-badge">W13</span>
+            </div>
+
             <div class="journey-sim">
               <div class="sim-window">
                 <div class="sim-titlebar">
@@ -375,6 +423,7 @@
               </div>
             </div>
           </article>
+          </div>
         </div>
       </div>
     </section>
