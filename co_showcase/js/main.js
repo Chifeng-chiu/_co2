@@ -6,7 +6,7 @@
  *  - Section 01 / WHY cards + optional GSAP subtle reveals
  *  - Section 02 / JOURNEY Scroll Depth-of-Field Blur + 5 auto-running simulators
  *  - Hand-drawn circuit sketch Lightbox
- *  - Section 03 / FILM auto-detect reflection.mp4 + 5-Act interactive narrative theater
+ *  - Section 03 / FILM 5-Act interactive narrative theater
  */
 
 (function () {
@@ -686,7 +686,7 @@
   });
 
   /* =========================================================================
-     7. Section 03 / FILM — Auto-Detect reflection.mp4 + 5-Act Web Theater
+     7. Section 03 / FILM — 5-Act Interactive Narrative Theater
      ========================================================================= */
   const nativeVideo = document.getElementById('nativeReflectionVideo');
   const filmStage = document.getElementById('filmInteractiveStage');
@@ -953,41 +953,6 @@
   }
 
   renderFilmFrame();
-
-  // Auto-detect assets/video/reflection.mp4 cleanly without breaking offline/file:// mode
-  function detectReflectionVideo() {
-    if (!nativeVideo) return;
-    const videoPath = 'assets/video/reflection.mp4';
-
-    const enableMp4 = () => {
-      filmUsingMp4 = true;
-      filmPlaying = false;
-      if (filmRaf) cancelAnimationFrame(filmRaf);
-      nativeVideo.src = videoPath;
-      nativeVideo.hidden = false;
-      if (filmStage) filmStage.hidden = true;
-      if (filmControls) filmControls.hidden = true;
-      if (filmTopLabel) filmTopLabel.textContent = 'NATIVE MP4 FILM · assets/video/reflection.mp4';
-      if (filmModeHint) filmModeHint.textContent = '已自動偵測並載入課程理解影片';
-    };
-
-    if (window.location.protocol === 'file:') {
-      const probe = document.createElement('video');
-      probe.preload = 'metadata';
-      probe.addEventListener('loadedmetadata', enableMp4, { once: true });
-      probe.src = videoPath;
-      return;
-    }
-
-    fetch(videoPath, { method: 'HEAD' })
-      .then((res) => {
-        if (res.ok) enableMp4();
-      })
-      .catch(() => {
-        /* Fallback silently stays on the 5-Act interactive narrative theater */
-      });
-  }
-  detectReflectionVideo();
 
   /* =========================================================================
      8. GSAP 3.12.5 + ScrollTrigger: SVG Signal Spine & Bidirectional Alignment
