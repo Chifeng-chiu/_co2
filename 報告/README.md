@@ -64,7 +64,50 @@
 
 ---
 
-## 三、本專案檔案結構與快速重現
+## 三、實驗過程截圖
+
+> 註：圖 1～圖 8 為 `hack-computer` 網頁版 GUI 以內建章節晶片（官方對照組 `../05/CPU`、`../02/ALU`）擷取之單次執行畫面；自製 HDL 的 5 次模擬退火中位數與完整對照數據請見 [`data/`](./data/) 與正式報告。
+
+### 1. CPU 功能模擬與階層電路圖
+
+![圖 1：CPU 通過官方 CPU.tst 模擬](./figures/fig1_cpu_sim.png)
+*圖 1：CPU 通過官方 `CPU.tst` 模擬（`✓ 通過`，逐週期比對 `.cmp` 輸出）。*
+
+![圖 2：CPU 階層電路圖](./figures/fig2_cpu_schematic.png)
+*圖 2：CPU 階層電路圖（內含 20 個子元件、40 條內部線，可逐層點入檢視）。*
+
+### 2. CPU — FPGA 佈局與繞線
+
+![圖 3：CPU FPGA 模擬退火佈局](./figures/fig3_cpu_place_fpga.png)
+*圖 3：CPU 的 FPGA ⑤ 模擬退火佈局（344 顆 LUT4 + 48 顆 DFF、26×26 格、80 個 I/O pad，HPWL 由 2678 降至 1110，共 123 個溫度層）。*
+
+![圖 4：CPU FPGA 繞線與關鍵路徑](./figures/fig4_cpu_route_fpga.png)
+*圖 4：CPU 的 FPGA ⑥ Global+Detail Routing（80 條 net、778 段繞線，總線長 4055，紅色為 STA 關鍵路徑 45.55 ns、`Fmax ≈ 22.0 MHz`）。*
+
+### 3. CPU / ALU — ASIC 實體設計與時序分析
+
+![圖 5：CPU ASIC Row Placement](./figures/fig5_cpu_place_asic.png)
+*圖 5：CPU 的 ASIC ⑤ Row Placement（1,348 顆標準元件、面積 2,891.6 µm²、139 列、線長 91,800.9 µm、`Fmax ≈ 34.8 MHz`、hold slack 0.11 ns）。*
+
+![圖 6：ALU ASIC Row Placement](./figures/fig6_alu_place_fpga.png)
+*圖 6：ALU 的 ASIC ⑤ Row Placement（594 顆標準元件、面積 1,175.4 µm²、111 列、列高 2.2 µm、線長 22,849.1 µm）。*
+
+![圖 7：ALU ASIC STA 靜態時序分析](./figures/fig7_alu_sta_fpga.png)
+*圖 7：ALU 的 ASIC ⑦ Timing (STA)（關鍵路徑 21.159 ns → `Fmax ≈ 47.3 MHz`，紅框標示關鍵路徑上的 cell）。*
+
+### 4. ALU 功能模擬
+
+![圖 8：ALU 通過官方 ALU.tst 模擬](./figures/fig8_alu_sim.png)
+*圖 8：ALU 通過官方 `ALU.tst` 功能模擬（`✓ 通過`，比對各組控制位元與輸出）。*
+
+### 5. 第二套工具交叉驗證（`veryl2chip IDE`）
+
+![圖 9：veryl2chip IDE Blinky FPGA 佈局](./figures/fig9_veryl2chip.png)
+*圖 9：`veryl2chip IDE` 以 WebAssembly 合成 Veryl 範例 `Blinky` 的 FPGA ⑤ Placement 視圖與右側 IO 腳位表（71 閘 → LUT4 33、DFF 24、`Fmax 33.7 MHz`）。*
+
+---
+
+## 四、本專案檔案結構與快速重現
 
 如果你想在本地端重現我的實驗數據與等效性驗證，或查看完整的圖表報告，請參考以下結構：
 
@@ -81,3 +124,4 @@
     ├── metrics_my_designs.json       # 本人自製 HDL 電路之 PPA 量測原始數據
     ├── metrics_builtin_corpus.json   # 官方標準解答對照組之 PPA 量測原始數據
     └── equivalence_my_designs.json   # 等效性驗證結果（全數 0 錯誤）
+```
