@@ -145,6 +145,16 @@ python -m jackc.gui
 
 > 圖形介面只是包裝，實際編譯仍由同一套 `jackc` 核心完成，輸出與 CLI 完全相同。
 
+### 執行截圖
+
+**編譯紀錄** — 編譯 `..\11\Pong`（同時輸出 `.vm`、`.xml`、`T.xml`，共 4 個來源檔 → 12 個輸出檔，產生的 `.vm` 與 `tests/golden/vm/11/Pong/` 逐字比對 4 / 4 一致）：
+
+![Jack Compiler GUI 編譯紀錄](docs/gui-compile-log.png)
+
+**輸出預覽** — 切換至「輸出預覽」分頁檢視編譯後的 `PongGame.vm`：
+
+![Jack Compiler GUI 輸出預覽](docs/gui-output-preview.png)
+
 ---
 
 ## 使用方式
@@ -381,7 +391,7 @@ python tests/generate_golden.py
 
 ## 測試結果
 
-以下是實際執行結果（其中一次執行）：
+以下是實際執行結果（2026-12-17 實測）：
 
 ```text
 $ python -m unittest discover -s tests -t . -v
@@ -392,10 +402,16 @@ test_token_xml_matches_reference ... ok
 test_while_loop_and_static_variable ... ok
 ...
 ----------------------------------------------------------------------
-Ran 36 tests in 0.656s
+Ran 36 tests in 2.400s
 
 OK
 ```
+
+### 實測執行截圖
+
+包含 CLI 編譯 `..\11\Pong`（4 檔 → 4 個 `.vm`）、`..\10\ArrayTest`（1 檔 → `Main.xml` + `MainT.xml`），以及完整 36 項 `unittest` 執行結果：
+
+![CLI 編譯與自動化測試執行結果](docs/cli-test-run.png)
 
 | 測試範圍 | 目錄數 | `.jack` 檔數 | 驗證方式 | 結果 |
 |---|---:|---:|---|---|
@@ -503,9 +519,12 @@ jack-compiler/
 │   ├── test_xml.py
 │   └── vm_runtime.py      # 測試用迷你 VM 解譯器
 ├── docs/
-│   ├── architecture.svg   # 靜態版架構圖（可選）
+│   ├── architecture.svg       # 靜態版架構圖（可選）
 │   ├── banner.svg
-│   └── example.svg
+│   ├── cli-test-run.png       # CLI 與 unittest 實測截圖
+│   ├── example.svg
+│   ├── gui-compile-log.png    # GUI 編譯紀錄截圖
+│   └── gui-output-preview.png # GUI 輸出預覽截圖
 ├── JackCompiler-GUI.bat   # Windows 雙擊啟動圖形介面
 └── README.md
 ```
