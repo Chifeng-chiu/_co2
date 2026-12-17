@@ -164,7 +164,7 @@ window.CO_DATA = {
         fpga: { self: 26.1, ref: 22.0, max: 90, delta: '+18.6%', critSelf: '38.30 ns', critRef: '45.55 ns', unit: 'MHz' },
         asic: { self: 45.1, ref: 34.8, max: 90, delta: '+29.6%', critSelf: '22.19 ns', critRef: '28.75 ns', unit: 'MHz' },
         area: { self: '2,708.2 µm²', ref: '2,891.6 µm²', delta: '-6.3%' },
-        insight: '關鍵路徑卡在 Add16 16-bit 漣波進位鏈；自製版本在 FPGA 與 ASIC 時脈皆領先官方語料。',
+        insight: '關鍵路徑卡在 Add16 16-bit 漣波進位鏈；自製版本在 FPGA 與 ASIC 時脈皆領先官方基準。',
       },
       ALU: {
         name: 'ALU.hdl',
