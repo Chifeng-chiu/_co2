@@ -1,9 +1,13 @@
 # Python
 __pycache__/
 *.py[cod]
+.pytest_cache/
 
 # Output
 *.asm.tmp
+
+# External course repository
+co/
 
 # OS / editor
 .DS_Store
