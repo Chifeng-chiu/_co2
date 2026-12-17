@@ -15,7 +15,8 @@
 06/assembler/
 ├── assembler.py   # Python CLI 組譯器 / 反組譯器
 ├── index.html     # 單檔網頁工作台（HTML + CSS + JavaScript）
-└── README.md
+├── README.md
+└── screenshots/   # 網頁與 CLI 執行截圖
 ```
 
 ---
@@ -225,3 +226,41 @@ python assembler.py Add.asm
   - 差異比對成功 / 失敗
   - 錯誤提示與行號跳轉
   - 深色 / 淺色主題切換與記憶
+
+---
+
+## 執行截圖
+
+### 網頁版工作台
+
+#### 預設主畫面（深色主題 · `Add.asm`）
+![網頁主畫面深色主題](screenshots/01_web_add_dark.png)
+
+#### 指令拆解對照表（`Max.asm`）
+![Max.asm 指令拆解對照表](screenshots/02_web_max_breakdown.png)
+
+#### 符號表檢視器（`Rect.asm`）
+![Rect.asm 符號表檢視器](screenshots/03_web_symbols_rect.png)
+
+#### 比對驗證（通過）
+![比對驗證通過](screenshots/04_web_diff_pass.png)
+
+#### 比對驗證（差異標示）
+![比對驗證差異標示](screenshots/05_web_diff_fail.png)
+
+#### 反組譯模式（`HACK → ASM`）
+![HACK 轉 ASM 反組譯模式](screenshots/06_web_disassemble.png)
+
+#### 錯誤提示與行號跳轉
+![錯誤提示與行號跳轉](screenshots/07_web_error_handling.png)
+
+#### 淺色主題
+![淺色主題](screenshots/08_web_light_theme.png)
+
+### Python CLI
+
+#### 組譯與符號表輸出
+![CLI 組譯與符號表輸出](screenshots/09_cli_assemble_symbols.png)
+
+#### 反組譯與錯誤處理
+![CLI 反組譯與錯誤處理](screenshots/10_cli_disassemble_errors.png)
